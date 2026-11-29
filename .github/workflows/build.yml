@@ -1,0 +1,26 @@
+name: Build APK
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.7" }
+      - run: gradle assembleRelease --no-daemon
+      - run: cp app/build/outputs/apk/release/*.apk Discord-AbDo-iL-PoLiCe.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Discord-AbDo-iL-PoLiCe
+          path: Discord-AbDo-iL-PoLiCe.apk
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete v1.0 --yes --cleanup-tag || true
+          gh release create v1.0 Discord-AbDo-iL-PoLiCe.apk --title "Discord AbDo v1.0" --notes "Discord web in a clean WebView"
